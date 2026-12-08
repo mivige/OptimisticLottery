@@ -69,10 +69,12 @@ function reveal(uint256 rev) public {
 function complain(address usr) public {
   require(startTime != 0);
   require(block.timestamp >= complainTime && block.timestamp < resolveTime);
+  require(hasRevealed[usr]);
+  require(!complaints[usr]);
   uint rev = reveals[usr];
-  if (keccak256(abi.encode(rev))!=commits[usr]) {}
-    complaints[usr] = true;
-    compCount++;
+  require(keccak256(abi.encode(rev)) != commits[usr]);
+  complaints[usr] = true;
+  compCount++;
 }
 
 //A user in the complaint list can provide a correct opening
