@@ -5,6 +5,8 @@ contract OptLottery {
 mapping (address => bytes32) commits;
 mapping (address => uint) reveals;
 mapping (address => bool) complaints;
+mapping (address => bool) hasRevealed;
+mapping (bytes32 => bool) usedCommits;
 uint256 compCount;
 address[] revealed;
 
@@ -45,6 +47,9 @@ function startLottery() public {
 function commit(bytes32 y) public {
   require(startTime != 0);
   require(block.timestamp >= startTime && block.timestamp < revealTime);
+  require(commits[msg.sender] == 0);
+  require(!usedCommits[y]);
+  usedCommits[y] = true;
   commits[msg.sender] = y;
 }
 
@@ -52,6 +57,9 @@ function commit(bytes32 y) public {
 function reveal(uint256 rev) public {
   require(startTime != 0);
   require(block.timestamp >= revealTime && block.timestamp < complainTime);
+  require(commits[msg.sender] != 0);
+  require(!hasRevealed[msg.sender]);
+  hasRevealed[msg.sender] = true;
   revealed.push(msg.sender);
   reveals[msg.sender] = uint(rev);
   
