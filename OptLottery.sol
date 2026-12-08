@@ -79,6 +79,7 @@ function complain(address usr) public {
 function resolve(uint rev) public {
   require(startTime != 0);
   require(block.timestamp >= resolveTime && block.timestamp < endTime);
+  require(complaints[msg.sender]);
   if (keccak256(abi.encode(rev))==commits[msg.sender]) {
     complaints[msg.sender] = false;
     reveals[msg.sender] = rev;
