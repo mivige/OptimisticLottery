@@ -1,0 +1,8 @@
+testMode: assertion
+testLimit: 500000
+seqLen: 500
+shrinkLimit: 5000
+maxTimeDelay: 7200
+maxBlockDelay: 1000
+coverage: true
+corpusDir: echidna-corpus

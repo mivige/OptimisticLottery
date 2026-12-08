@@ -51,6 +51,7 @@ Each bug below should get an Echidna property that catches it.
 | 7 | `endLottery` | Divides by zero when nobody revealed. The sum `total` can overflow and revert, so one player revealing `2^256-1` blocks the lottery forever (DoS). |
 | 8 | `endLottery` | Resets state only partly (`complainTime`, `resolveTime`, the mappings, `revealed` and `compCount` keep their values). Because it sets `endTime = 0`, it can be called again at any time. |
 | 9 | Phases | Before `startLottery()` every timestamp is 0, so **all phases are open at once**. Phases only check when they start, not when they end, so they overlap. |
+| 10 | `commit` | A player can submit a commitment that another player already used, then reveal the same `x` once it is public. Their contribution then depends on someone else's instead of being independent. |
 
 ## 3. How we plan to solve it
 
