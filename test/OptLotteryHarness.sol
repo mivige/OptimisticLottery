@@ -145,6 +145,13 @@ contract OptLotteryHarness {
         return t < N && hasRevealed[t] && _hash(opening[t]) == _hash(secret[t]);
     }
 
+    function _commitTaken(uint256 x) internal view returns (bool) {
+        for (uint256 j = 0; j < N; j++) {
+            if (committed[j] && secret[j] == x) return true;
+        }
+        return false;
+    }
+
     function _pendingComplaints() internal view returns (bool) {
         for (uint256 i = 0; i < N; i++) {
             if (complained[i]) return true;
@@ -200,7 +207,7 @@ contract OptLotteryHarness {
 
     function act_commit(uint8 p, uint256 x) public {
         uint256 i = _player(p);
-        if (!_inCommit() || committed[i]) return;
+        if (!_inCommit() || committed[i] || _commitTaken(x)) return;
         bytes32 c = _hash(x);
         try players[i].commit(c) {
             assert(lot.getCommit(_addr(i)) == c);

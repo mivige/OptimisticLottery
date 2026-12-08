@@ -1,0 +1,133 @@
+[2026-12-08 19:17:00.49] Compiling `test/OptLotteryHarness.sol`... Done! (1.001183462s)
+Analyzing contract: /mnt/c/Users/miche/Desktop/Work/Repo/OptimisticLottery/test/OptLotteryHarness.sol:OptLotteryHarness
+Loaded 0 transaction sequences from echidna-corpus/reproducers
+Loaded 0 transaction sequences from echidna-corpus/coverage
+[2026-12-08 19:17:01.83] [Worker 1] Starting FuzzerAgent 1
+[2026-12-08 19:17:01.83] [Worker 2] Starting FuzzerAgent 2
+[2026-12-08 19:17:01.83] [Worker 0] Starting FuzzerAgent 0
+[2026-12-08 19:17:01.83] [Worker 3] Starting FuzzerAgent 3
+[2026-12-08 19:17:02.44] [Worker 3] New coverage: 10596 instr, 3 contracts, 1 seqs in corpus (inv_idleStateIsClean)
+[2026-12-08 19:17:02.45] [Worker 1] New coverage: 10596 instr, 3 contracts, 2 seqs in corpus (act_commit)
+[2026-12-08 19:17:02.46] [Worker 2] New coverage: 10596 instr, 3 contracts, 3 seqs in corpus (inv_idleStateIsClean)
+[2026-12-08 19:17:02.46] [Worker 0] New coverage: 10596 instr, 3 contracts, 4 seqs in corpus (prop_complainOnlyInComplainPhase)
+[2026-12-08 19:17:02.48]  Saved reproducer to echidna-corpus/coverage/3554450293219979304.txt
+[2026-12-08 19:17:02.54]  Saved reproducer to echidna-corpus/coverage/8369045744249310192.txt
+[2026-12-08 19:17:02.58]  Saved reproducer to echidna-corpus/coverage/3636938982768227383.txt
+[2026-12-08 19:17:02.62]  Saved reproducer to echidna-corpus/coverage/8032047485999581603.txt
+[2026-12-08 19:17:02.77] [Worker 2] New coverage: 11332 instr, 3 contracts, 5 seqs in corpus (prop_commitOnlyInCommitPhase)
+[2026-12-08 19:17:02.79] [Worker 0] New coverage: 11332 instr, 3 contracts, 6 seqs in corpus (inv_noDuplicateParticipants)
+[2026-12-08 19:17:02.82]  Saved reproducer to echidna-corpus/coverage/8877040562915841263.txt
+[2026-12-08 19:17:02.86]  Saved reproducer to echidna-corpus/coverage/5584567755207027462.txt
+[2026-12-08 19:17:03.09] [Worker 1] New coverage: 11509 instr, 3 contracts, 7 seqs in corpus (inv_timesMatchPhase)
+[2026-12-08 19:17:03.12] [Worker 0] New coverage: 11509 instr, 3 contracts, 8 seqs in corpus (prop_noWinnerWithPendingComplaints)
+[2026-12-08 19:17:03.13]  Saved reproducer to echidna-corpus/coverage/4633862331621698671.txt
+[2026-12-08 19:17:03.19]  Saved reproducer to echidna-corpus/coverage/7319865171773351602.txt
+[2026-12-08 19:17:03.38] [Worker 2] New coverage: 11509 instr, 3 contracts, 9 seqs in corpus (prop_noDoubleCommit)
+[2026-12-08 19:17:03.42]  Saved reproducer to echidna-corpus/coverage/3753573815816301203.txt
+[2026-12-08 19:17:04.83] [status] tests: 0/29, fuzzing: 16000/1000000, values: [], cov: 11509, corpus: 9, gas/s: 234301444
+[2026-12-08 19:17:05.77] [Worker 2] New coverage: 11509 instr, 3 contracts, 10 seqs in corpus (prop_resolveWrongKeepsComplaint)
+[2026-12-08 19:17:05.84]  Saved reproducer to echidna-corpus/coverage/8310783834720405895.txt
+[2026-12-08 19:17:07.57] [Worker 1] New coverage: 11682 instr, 3 contracts, 11 seqs in corpus (prop_resolveOnlyInResolvePhase)
+[2026-12-08 19:17:07.62]  Saved reproducer to echidna-corpus/coverage/9177415837976161347.txt
+[2026-12-08 19:17:07.82] [Worker 2] New coverage: 11682 instr, 3 contracts, 12 seqs in corpus (prop_honestNotRecorded)
+[2026-12-08 19:17:07.84] [status] tests: 0/29, fuzzing: 37500/1000000, values: [], cov: 11682, corpus: 12, gas/s: 313984020
+[2026-12-08 19:17:07.86]  Saved reproducer to echidna-corpus/coverage/3805738390020465078.txt
+[2026-12-08 19:17:08.74] [Worker 2] New coverage: 12358 instr, 3 contracts, 13 seqs in corpus (prop_noDoubleReveal)
+[2026-12-08 19:17:08.77]  Saved reproducer to echidna-corpus/coverage/8623486629016576150.txt
+[2026-12-08 19:17:09.25] [Worker 0] New coverage: 12869 instr, 3 contracts, 14 seqs in corpus (prop_noCopiedCommitment)
+[2026-12-08 19:17:09.29]  Saved reproducer to echidna-corpus/coverage/476380262678806939.txt
+[2026-12-08 19:17:10.84] [status] tests: 0/29, fuzzing: 58000/1000000, values: [], cov: 12869, corpus: 14, gas/s: 296105262
+[2026-12-08 19:17:13.85] [status] tests: 0/29, fuzzing: 76500/1000000, values: [], cov: 12869, corpus: 14, gas/s: 268907601
+[2026-12-08 19:17:16.85] [status] tests: 0/29, fuzzing: 96000/1000000, values: [], cov: 12869, corpus: 14, gas/s: 283520837
+[2026-12-08 19:17:19.85] [status] tests: 0/29, fuzzing: 116000/1000000, values: [], cov: 12869, corpus: 14, gas/s: 295304700
+[2026-12-08 19:17:22.88] [status] tests: 0/29, fuzzing: 135500/1000000, values: [], cov: 12869, corpus: 14, gas/s: 281379453
+[2026-12-08 19:17:25.88] [status] tests: 0/29, fuzzing: 155500/1000000, values: [], cov: 12869, corpus: 14, gas/s: 288999951
+[2026-12-08 19:17:28.90] [status] tests: 0/29, fuzzing: 175000/1000000, values: [], cov: 12869, corpus: 14, gas/s: 284360864
+[2026-12-08 19:17:31.90] [status] tests: 0/29, fuzzing: 195500/1000000, values: [], cov: 12869, corpus: 14, gas/s: 299557209
+[2026-12-08 19:17:34.93] [status] tests: 0/29, fuzzing: 215000/1000000, values: [], cov: 12869, corpus: 14, gas/s: 281085004
+[2026-12-08 19:17:37.93] [status] tests: 0/29, fuzzing: 236000/1000000, values: [], cov: 12869, corpus: 14, gas/s: 305668836
+[2026-12-08 19:17:40.52] [Worker 1] New coverage: 12869 instr, 3 contracts, 15 seqs in corpus (inv_winnerIsCorrect)
+[2026-12-08 19:17:40.56]  Saved reproducer to echidna-corpus/coverage/5262001454983446110.txt
+[2026-12-08 19:17:40.98] [status] tests: 0/29, fuzzing: 256000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 293043250
+[2026-12-08 19:17:43.99] [status] tests: 0/29, fuzzing: 276000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 289239682
+[2026-12-08 19:17:46.99] [status] tests: 0/29, fuzzing: 295500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 281948600
+[2026-12-08 19:17:49.99] [status] tests: 0/29, fuzzing: 314000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 271521311
+[2026-12-08 19:17:53.00] [status] tests: 0/29, fuzzing: 333500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 281253068
+[2026-12-08 19:17:56.00] [status] tests: 0/29, fuzzing: 353000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 281138403
+[2026-12-08 19:17:59.00] [status] tests: 0/29, fuzzing: 371500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 272425562
+[2026-12-08 19:18:02.01] [status] tests: 0/29, fuzzing: 391500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 290095160
+[2026-12-08 19:18:05.01] [status] tests: 0/29, fuzzing: 411000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 280953031
+[2026-12-08 19:18:08.01] [status] tests: 0/29, fuzzing: 430000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 276059999
+[2026-12-08 19:18:11.02] [status] tests: 0/29, fuzzing: 450000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 292066496
+[2026-12-08 19:18:14.02] [status] tests: 0/29, fuzzing: 470000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 289173238
+[2026-12-08 19:18:17.02] [status] tests: 0/29, fuzzing: 489500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 283716583
+[2026-12-08 19:18:20.03] [status] tests: 0/29, fuzzing: 509000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 281595923
+[2026-12-08 19:18:23.03] [status] tests: 0/29, fuzzing: 527500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 269688075
+[2026-12-08 19:18:26.03] [status] tests: 0/29, fuzzing: 547500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 291912395
+[2026-12-08 19:18:29.04] [status] tests: 0/29, fuzzing: 567500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 289590031
+[2026-12-08 19:18:32.04] [status] tests: 0/29, fuzzing: 587500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 289645976
+[2026-12-08 19:18:35.08] [status] tests: 0/29, fuzzing: 607500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 290695676
+[2026-12-08 19:18:38.09] [status] tests: 0/29, fuzzing: 627500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 290897536
+[2026-12-08 19:18:41.10] [status] tests: 0/29, fuzzing: 647000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 284664346
+[2026-12-08 19:18:44.11] [status] tests: 0/29, fuzzing: 667500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 301316455
+[2026-12-08 19:18:47.11] [status] tests: 0/29, fuzzing: 687000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 282571051
+[2026-12-08 19:18:50.12] [status] tests: 0/29, fuzzing: 706000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 278773409
+[2026-12-08 19:18:53.12] [status] tests: 0/29, fuzzing: 726000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 291889975
+[2026-12-08 19:18:56.12] [status] tests: 0/29, fuzzing: 744500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 269702924
+[2026-12-08 19:18:59.13] [status] tests: 0/29, fuzzing: 764000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 283965723
+[2026-12-08 19:19:02.14] [status] tests: 0/29, fuzzing: 784500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 299815986
+[2026-12-08 19:19:05.15] [status] tests: 0/29, fuzzing: 804000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 282873507
+[2026-12-08 19:19:08.15] [status] tests: 0/29, fuzzing: 824000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 292963566
+[2026-12-08 19:19:11.15] [status] tests: 0/29, fuzzing: 844000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 291965832
+[2026-12-08 19:19:14.16] [status] tests: 0/29, fuzzing: 864500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 297084923
+[2026-12-08 19:19:17.16] [status] tests: 0/29, fuzzing: 883000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 267377655
+[2026-12-08 19:19:20.17] [status] tests: 0/29, fuzzing: 903500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 299313185
+[2026-12-08 19:19:23.17] [status] tests: 0/29, fuzzing: 923500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 289937185
+[2026-12-08 19:19:26.17] [status] tests: 0/29, fuzzing: 943000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 284058441
+[2026-12-08 19:19:29.18] [status] tests: 0/29, fuzzing: 962000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 278134235
+[2026-12-08 19:19:32.18] [status] tests: 0/29, fuzzing: 981500/1000000, values: [], cov: 12869, corpus: 15, gas/s: 280833444
+[2026-12-08 19:19:34.67] [Worker 0] Test limit reached. Stopping.
+[2026-12-08 19:19:34.72] [Worker 3] Test limit reached. Stopping.
+[2026-12-08 19:19:34.79] [Worker 1] Test limit reached. Stopping.
+[2026-12-08 19:19:35.05] [Worker 2] Test limit reached. Stopping.
+[2026-12-08 19:19:35.05] [status] tests: 0/29, fuzzing: 1000000/1000000, values: [], cov: 12869, corpus: 15, gas/s: 267598311
+prop_resolveCorrectClears(uint8): passing
+inv_complaintsAreJustified(): passing
+inv_winnerIsCorrect(): passing
+prop_nonRevealerNotRecorded(uint8,uint8): passing
+prop_resolveOnlyInResolvePhase(uint8,uint256): passing
+prop_revealRequiresCommit(uint8,uint256): passing
+prop_noDoubleComplaint(uint8,uint8): passing
+inv_revealedAreCommitted(): passing
+act_reveal(uint8,uint256,bool): passing
+inv_compCountMatchesComplaints(): passing
+prop_cheaterIsRecorded(uint8,uint8): passing
+prop_honestNotRecorded(uint8,uint8): passing
+prop_resolveOnlyIfComplained(uint8,uint256,bool): passing
+inv_timesMatchPhase(): passing
+prop_revealOnlyInRevealPhase(uint8,uint256): passing
+prop_endOnlyAfterEndTime(uint8): passing
+act_startLottery(uint8): passing
+prop_commitOnlyInCommitPhase(uint8,uint256): passing
+act_commit(uint8,uint256): passing
+act_endLottery(uint8): passing
+prop_noWinnerWithPendingComplaints(uint8): passing
+prop_complainOnlyInComplainPhase(uint8,uint8): passing
+prop_noDoubleCommit(uint8,uint256): passing
+prop_resolveWrongKeepsComplaint(uint8,uint256): passing
+inv_noDuplicateParticipants(): passing
+prop_noCopiedCommitment(uint8,uint8): passing
+prop_noDoubleReveal(uint8,uint256): passing
+inv_idleStateIsClean(): passing
+AssertionFailed(..): passing
+
+Unique instructions: 12869
+Unique codehashes: 3
+Corpus size: 15
+Seed: 2602644566928115768
+Total calls: 1000000
+
+[2026-12-08 19:19:35.05] Saving test reproducers... Done! (0.000001518s)
+[2026-12-08 19:19:35.05] Saving corpus... Done! (0.073073124s)
+[2026-12-08 19:19:35.12] Saving foundry reproducers... Done! (0.002034627s)
+[2026-12-08 19:19:35.13] Saving coverage... Done! (0.182785717s)
