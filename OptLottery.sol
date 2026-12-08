@@ -9,6 +9,7 @@ mapping (address => bool) hasRevealed;
 mapping (bytes32 => bool) usedCommits;
 uint256 compCount;
 address[] revealed;
+address[] committed;
 
 uint256 startTime;
 uint256 revealTime;
@@ -51,6 +52,7 @@ function commit(bytes32 y) public {
   require(!usedCommits[y]);
   usedCommits[y] = true;
   commits[msg.sender] = y;
+  committed.push(msg.sender);
 }
 
 //A  user who sent his own commitment, sends the revealing value.
@@ -93,12 +95,33 @@ function resolve(uint rev) public {
 function endLottery() public {
   require(startTime != 0);
   require(block.timestamp >= endTime);
-  uint total = 0;
-  for (uint i = 0; i < revealed.length; i++)
-    total+= reveals[revealed[i]];
-  winner = revealed[total%revealed.length];
+  require(compCount == 0);
+  uint n = revealed.length;
+  if (n == 0) {
+    winner = address(0);
+  } else {
+    uint total = 0;
+    unchecked {
+      for (uint i = 0; i < n; i++)
+        total += reveals[revealed[i]];
+    }
+    winner = revealed[total % n];
+  }
+  for (uint i = 0; i < committed.length; i++) {
+    address a = committed[i];
+    delete usedCommits[commits[a]];
+    delete commits[a];
+    delete reveals[a];
+    delete hasRevealed[a];
+    delete complaints[a];
+  }
+  delete committed;
+  delete revealed;
+  compCount = 0;
   startTime = 0;
-  revealTime=0;
+  revealTime = 0;
+  complainTime = 0;
+  resolveTime = 0;
   endTime = 0;
 }
 
