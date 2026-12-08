@@ -45,7 +45,8 @@ function startLottery() public {
 
 //A user send his own commitment. 
 function commit(bytes32 y) public {
-  require(block.timestamp >= startTime);
+  require(startTime != 0);
+  require(block.timestamp >= startTime && block.timestamp < revealTime);
   require(commits[msg.sender] == 0);
   require(!usedCommits[y]);
   usedCommits[y] = true;
@@ -54,7 +55,8 @@ function commit(bytes32 y) public {
 
 //A  user who sent his own commitment, sends the revealing value.
 function reveal(uint256 rev) public {
-  require(block.timestamp >= revealTime);
+  require(startTime != 0);
+  require(block.timestamp >= revealTime && block.timestamp < complainTime);
   require(commits[msg.sender] != 0);
   require(!hasRevealed[msg.sender]);
   hasRevealed[msg.sender] = true;
@@ -65,7 +67,8 @@ function reveal(uint256 rev) public {
 
 //Any blockchain user can file a complaint w.r.t. a fake opening
 function complain(address usr) public {
-  require(block.timestamp >= complainTime);
+  require(startTime != 0);
+  require(block.timestamp >= complainTime && block.timestamp < resolveTime);
   uint rev = reveals[usr];
   if (keccak256(abi.encode(rev))!=commits[usr]) {}
     complaints[usr] = true;
@@ -74,7 +77,8 @@ function complain(address usr) public {
 
 //A user in the complaint list can provide a correct opening
 function resolve(uint rev) public {
-  require(block.timestamp >= resolveTime);
+  require(startTime != 0);
+  require(block.timestamp >= resolveTime && block.timestamp < endTime);
   if (keccak256(abi.encode(rev))==commits[msg.sender]) {
     complaints[msg.sender] = false;
     reveals[msg.sender] = rev;
@@ -84,6 +88,7 @@ function resolve(uint rev) public {
 
 //Ends the lottery and computes the winner. If complaints are not resolved, the winner is not declared
 function endLottery() public {
+  require(startTime != 0);
   require(block.timestamp >= endTime);
   uint total = 0;
   for (uint i = 0; i < revealed.length; i++)
