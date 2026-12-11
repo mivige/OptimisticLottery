@@ -34,6 +34,14 @@ contract OptLotteryPayableExposed is OptLotteryPayable {
         return winner;
     }
 
+    function getPot() external view returns (uint256) {
+        return pot;
+    }
+
+    function getPrize(address a) external view returns (uint256) {
+        return prizes[a];
+    }
+
     function getTimes() external view returns (uint256, uint256, uint256, uint256, uint256) {
         return (startTime, revealTime, complainTime, resolveTime, endTime);
     }
@@ -41,17 +49,28 @@ contract OptLotteryPayableExposed is OptLotteryPayable {
 
 contract Player {
     OptLotteryPayableExposed internal immutable lot;
+    bool internal withdrawing;
+    address internal complainingAbout;
 
-    constructor(OptLotteryPayableExposed l) {
+    constructor(OptLotteryPayableExposed l) payable {
         lot = l;
+    }
+
+    receive() external payable {
+        if (withdrawing) {
+            try lot.withdraw() {} catch {}
+        }
+        if (complainingAbout != address(0)) {
+            try lot.complain(complainingAbout) {} catch {}
+        }
     }
 
     function startLottery() external {
         lot.startLottery();
     }
 
-    function commit(bytes32 c) external {
-        lot.commit(c);
+    function commit(bytes32 c, uint256 value) external {
+        lot.commit{value: value}(c);
     }
 
     function reveal(uint256 x) external {
@@ -59,7 +78,9 @@ contract Player {
     }
 
     function complain(address u) external {
+        complainingAbout = u;
         lot.complain(u);
+        complainingAbout = address(0);
     }
 
     function resolve(uint256 x) external {
@@ -69,11 +90,20 @@ contract Player {
     function endLottery() external {
         lot.endLottery();
     }
+
+    function withdraw() external {
+        withdrawing = true;
+        lot.withdraw();
+        withdrawing = false;
+    }
 }
 
 contract OptLotteryPayableHarness {
     uint256 internal constant PERIOD = 1 days;
     uint256 internal constant N = 3;
+    uint256 internal constant FEE = 0.1 ether;
+    uint256 internal constant COMPENSATION = 0.01 ether;
+    uint256 internal constant BASE_GAS = 21000;
     address internal constant OUTSIDER = address(0xdead);
 
     OptLotteryPayableExposed internal lot;
@@ -93,13 +123,17 @@ contract OptLotteryPayableHarness {
     uint256[N] internal opening;
     uint256[] internal revealOrder;
     address internal expectedWinner;
+    uint256 internal pot;
+    uint256[N] internal prize;
 
-    constructor() {
+    constructor() payable {
         lot = new OptLotteryPayableExposed(PERIOD);
         for (uint256 i = 0; i < N; i++) {
-            players[i] = new Player(lot);
+            players[i] = new Player{value: 100 ether}(lot);
         }
     }
+
+    receive() external payable {}
 
     function _player(uint8 p) internal pure returns (uint256) {
         return p % N;
@@ -159,16 +193,24 @@ contract OptLotteryPayableHarness {
         return false;
     }
 
-    function _expectedWinner() internal view returns (address) {
-        uint256 n = revealOrder.length;
-        if (n == 0) return address(0);
-        uint256 total;
-        unchecked {
-            for (uint256 k = 0; k < n; k++) {
-                total += opening[revealOrder[k]];
+    function _isExcluded(uint256 i) internal view returns (bool) {
+        return !hasRevealed[i] || complained[i];
+    }
+
+    function _expectedWinner() internal view returns (uint256) {
+        uint256[] memory draw = new uint256[](N);
+        uint256 m = 0;
+        uint256 total = 0;
+        for (uint256 k = 0; k < revealOrder.length; k++) {
+            uint256 i = revealOrder[k];
+            if (_isExcluded(i)) continue;
+            draw[m] = i;
+            m++;
+            unchecked {
+                total += opening[i];
             }
         }
-        return address(players[revealOrder[total % n]]);
+        return m == 0 ? N : draw[total % m];
     }
 
     function _resetGhost() internal {
@@ -209,18 +251,28 @@ contract OptLotteryPayableHarness {
         uint256 i = _player(p);
         if (!_inCommit() || committed[i] || _commitTaken(x)) return;
         bytes32 c = _hash(x);
-        try players[i].commit(c) {
+        try players[i].commit(c, FEE) {
             assert(lot.getCommit(_addr(i)) == c);
             committed[i] = true;
             secret[i] = x;
+            pot += FEE;
         } catch {
             assert(false);
         }
     }
 
+    function prop_commitRequiresExactFee(uint8 p, uint256 x, uint256 value) public {
+        uint256 i = _player(p);
+        value = value % (2 * FEE);
+        if (!_inCommit() || committed[i] || _commitTaken(x) || value == FEE) return;
+        try players[i].commit(_hash(x), value) {
+            assert(false);
+        } catch {}
+    }
+
     function prop_commitOnlyInCommitPhase(uint8 p, uint256 x) public {
         if (_inCommit()) return;
-        try players[_player(p)].commit(_hash(x)) {
+        try players[_player(p)].commit(_hash(x), FEE) {
             assert(false);
         } catch {}
     }
@@ -228,7 +280,7 @@ contract OptLotteryPayableHarness {
     function prop_noDoubleCommit(uint8 p, uint256 x) public {
         uint256 i = _player(p);
         if (!_inCommit() || !committed[i]) return;
-        try players[i].commit(_hash(x)) {
+        try players[i].commit(_hash(x), FEE) {
             assert(false);
         } catch {}
     }
@@ -237,7 +289,7 @@ contract OptLotteryPayableHarness {
         uint256 i = _player(p);
         uint256 j = _player(q);
         if (!_inCommit() || i == j || committed[i] || !committed[j]) return;
-        try players[i].commit(_hash(secret[j])) {
+        try players[i].commit(_hash(secret[j]), FEE) {
             assert(false);
         } catch {}
     }
@@ -298,6 +350,11 @@ contract OptLotteryPayableHarness {
         }
     }
 
+    function _complainer(uint8 who) internal view returns (address) {
+        uint256 w = who % (N + 1);
+        return w < N ? address(players[w]) : address(this);
+    }
+
     function prop_complainOnlyInComplainPhase(uint8 who, uint8 t) public {
         if (_inComplain()) return;
         assert(!_complain(who, _addr(_target(t))));
@@ -307,10 +364,33 @@ contract OptLotteryPayableHarness {
         uint256 j = _target(t);
         if (!_inComplain() || !_isCheater(j) || complained[j]) return;
         uint256 before = lot.getCompCount();
+        uint256 balanceBefore = _complainer(who).balance;
         assert(_complain(who, _addr(j)));
         assert(lot.hasComplaint(_addr(j)));
         assert(lot.getCompCount() == before + 1);
         complained[j] = true;
+        pot -= _complainer(who).balance - balanceBefore;
+    }
+
+    function prop_validComplaintIsPaid(uint8 who, uint8 t) public {
+        uint256 j = _target(t);
+        if (!_inComplain() || !_isCheater(j) || complained[j]) return;
+        uint256 balanceBefore = _complainer(who).balance;
+        assert(_complain(who, _addr(j)));
+        uint256 paid = _complainer(who).balance - balanceBefore;
+        uint256 minimum = COMPENSATION + BASE_GAS * tx.gasprice;
+        assert(paid >= (minimum < FEE ? minimum : FEE));
+        assert(paid <= FEE);
+        complained[j] = true;
+        pot -= paid;
+    }
+
+    function prop_invalidComplaintIsNotPaid(uint8 who, uint8 t) public {
+        uint256 j = _target(t);
+        if (_inComplain() && _isCheater(j) && !complained[j]) return;
+        uint256 balanceBefore = _complainer(who).balance;
+        _complain(who, _addr(j));
+        assert(_complainer(who).balance == balanceBefore);
     }
 
     function prop_honestNotRecorded(uint8 who, uint8 t) public {
@@ -395,22 +475,69 @@ contract OptLotteryPayableHarness {
         } catch {}
     }
 
-    function prop_noWinnerWithPendingComplaints(uint8 p) public {
-        if (!_afterEnd() || !_pendingComplaints()) return;
+    function _end(uint8 p) internal {
+        uint256 w = _expectedWinner();
         try players[_player(p)].endLottery() {
-            assert(false);
-        } catch {}
-    }
-
-    function act_endLottery(uint8 p) public {
-        if (!_afterEnd() || _pendingComplaints()) return;
-        address expected = _expectedWinner();
-        try players[_player(p)].endLottery() {
-            expectedWinner = expected;
+            for (uint256 i = 0; i < N; i++) {
+                if (_isExcluded(i)) assert(lot.getWinner() != _addr(i));
+            }
+            if (w < N) {
+                prize[w] += pot;
+                pot = 0;
+            }
+            expectedWinner = w < N ? _addr(w) : address(0);
             _resetGhost();
         } catch {
             assert(false);
         }
+    }
+
+    function act_endLottery(uint8 p) public {
+        if (!_afterEnd() || _pendingComplaints()) return;
+        _end(p);
+    }
+
+    function prop_endWithPendingComplaints(uint8 p) public {
+        if (!_afterEnd() || !_pendingComplaints()) return;
+        _end(p);
+    }
+
+    function act_withdraw(uint8 p) public {
+        uint256 i = _player(p);
+        if (prize[i] == 0) return;
+        uint256 balanceBefore = _addr(i).balance;
+        try players[i].withdraw() {
+            assert(_addr(i).balance == balanceBefore + prize[i]);
+            prize[i] = 0;
+        } catch {
+            assert(false);
+        }
+    }
+
+    function prop_withdrawRequiresPrize(uint8 p) public {
+        uint256 i = _player(p);
+        if (prize[i] != 0) return;
+        try players[i].withdraw() {
+            assert(false);
+        } catch {}
+    }
+
+    function inv_potIsCorrect() public {
+        assert(lot.getPot() == pot);
+    }
+
+    function inv_prizesAreCorrect() public {
+        for (uint256 i = 0; i < N; i++) {
+            assert(lot.getPrize(_addr(i)) == prize[i]);
+        }
+    }
+
+    function inv_balanceCoversPotAndPrizes() public {
+        uint256 owed = pot;
+        for (uint256 i = 0; i < N; i++) {
+            owed += prize[i];
+        }
+        assert(address(lot).balance == owed);
     }
 
     function inv_winnerIsCorrect() public {
