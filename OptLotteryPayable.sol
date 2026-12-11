@@ -2,6 +2,12 @@
 pragma solidity ^0.8.22;
 
 contract OptLotteryPayable {
+uint256 constant FEE = 0.1 ether;
+uint256 constant COMPENSATION = 0.01 ether;
+uint256 constant GAS_OVERHEAD = 21000 + 12500;
+
+uint256 pot;
+mapping (address => uint) prizes;
 mapping (address => bytes32) commits;
 mapping (address => uint) reveals;
 mapping (address => bool) complaints;
@@ -36,7 +42,8 @@ function startLottery() public {
   endTime = resolveTime+period;
 }
 
-function commit(bytes32 y) public {
+function commit(bytes32 y) public payable {
+  require(msg.value == FEE);
   require(startTime != 0);
   require(block.timestamp >= startTime && block.timestamp < revealTime);
   require(commits[msg.sender] == 0);
@@ -44,6 +51,7 @@ function commit(bytes32 y) public {
   usedCommits[y] = true;
   commits[msg.sender] = y;
   committed.push(msg.sender);
+  pot += msg.value;
 }
 
 function reveal(uint256 rev) public {
@@ -57,6 +65,7 @@ function reveal(uint256 rev) public {
 }
 
 function complain(address usr) public {
+  uint gasStart = gasleft();
   require(startTime != 0);
   require(block.timestamp >= complainTime && block.timestamp < resolveTime);
   require(hasRevealed[usr]);
@@ -65,6 +74,11 @@ function complain(address usr) public {
   require(keccak256(abi.encode(rev)) != commits[usr]);
   complaints[usr] = true;
   compCount++;
+  uint refund = COMPENSATION + (gasStart - gasleft() + GAS_OVERHEAD) * tx.gasprice;
+  if (refund > FEE) refund = FEE;
+  pot -= refund;
+  (bool ok, ) = msg.sender.call{value: refund}("");
+  require(ok);
 }
 
 function resolve(uint rev) public {
@@ -81,17 +95,22 @@ function resolve(uint rev) public {
 function endLottery() public {
   require(startTime != 0);
   require(block.timestamp >= endTime);
-  require(compCount == 0);
-  uint n = revealed.length;
-  if (n == 0) {
+  uint m = 0;
+  uint total = 0;
+  for (uint i = 0; i < revealed.length; i++) {
+    address p = revealed[i];
+    if (!complaints[p]) {
+      revealed[m] = p;
+      m++;
+      unchecked { total += reveals[p]; }
+    }
+  }
+  if (m == 0) {
     winner = address(0);
   } else {
-    uint total = 0;
-    unchecked {
-      for (uint i = 0; i < n; i++)
-        total += reveals[revealed[i]];
-    }
-    winner = revealed[total % n];
+    winner = revealed[total % m];
+    prizes[winner] += pot;
+    pot = 0;
   }
   for (uint i = 0; i < committed.length; i++) {
     address a = committed[i];
@@ -109,6 +128,14 @@ function endLottery() public {
   complainTime = 0;
   resolveTime = 0;
   endTime = 0;
+}
+
+function withdraw() public {
+  uint amount = prizes[msg.sender];
+  require(amount > 0);
+  prizes[msg.sender] = 0;
+  (bool ok, ) = msg.sender.call{value: amount}("");
+  require(ok);
 }
 
 }
