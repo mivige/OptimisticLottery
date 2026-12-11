@@ -65,37 +65,59 @@ Each bug below should get an Echidna property that catches it.
 
 ### Part 2: our decisions
 
-**Penalty paid from the cheater's stake.**
-On a valid complaint, the contract pays the complainer `0.01 ETH + gas refund` out of the cheater's 0.1 ETH stake, which is already in the contract. So the pot shrinks, and the winner receives
+We asked the professor about these points and got no answer, so we decided ourselves (GitHub issue #9).
+
+**1. The winner receives 0.1 · n minus the reimbursements.**
+On a valid complaint, the contract pays the complainer out of the cheater's 0.1 ETH stake, which is already in the contract. So the pot shrinks, and the winner receives
 
 ```
-payout = 0.1 · n − (sum of penalties paid to complainers)
+payout = 0.1 · n − (sum of reimbursements paid to complainers)
 ```
 
-where `n` is the number of players who committed. We read the PDF's "0.1 · n ETH" as the gross pot before penalties, and we will explain this at the discussion.
+We read the PDF's "0.1 · n ETH" as the gross pot before reimbursements, and we will explain this at the discussion. A cheater who later resolves the complaint stays in the draw, but the reimbursement is still charged to them.
 
-**Timeout for unresolved complaints.**
-If a player still has a complaint against them when the resolve phase ends, they are **excluded** from the draw, and what is left of their stake (`0.1 − penalty`) **stays in the pot** for the winner. This way a cheater who never resolves cannot block the lottery.
+**2. The gas refund is an estimate based on `gasleft()`.**
+
+```
+reimbursement = 0.01 ETH + (gasStart − gasleft() + 21000 + overhead) · tx.gasprice
+```
+
+`gasStart` is read at the beginning of `complain`. The 21000 is the base cost every transaction pays before any contract code runs, so `gasleft()` cannot see it. `overhead` is a fixed estimate for the calldata and for the instructions after the last `gasleft()`, including the transfer.
+
+**3. The reimbursement is capped at 0.1 ETH.**
+With a very high gas price the formula could exceed the cheater's stake. The cap makes sure a cheater never costs more than they paid, so other players' money is never used.
+
+**4. Players with an unresolved complaint, or who never revealed, are excluded from the draw.**
+This applies to players who still have a complaint against them when the resolve phase ends, and to players who commit but never reveal. What is left of their stake stays in the pot for the winner. This way nobody can block the lottery by not resolving.
+
+There are therefore two different counts:
+- **`n`, for the money:** everyone who committed, including excluded players, because they all paid 0.1 ETH.
+- **`m`, for the draw:** only the players who are not excluded. The winner's index is `(x1 + … + xm) % m`, summing only their values.
+
+**5. If every player is excluded (`m = 0`), the pot carries over to the next lottery.**
+There is nobody to pay, so `winner` is `address(0)` and the ETH stays in the contract. The next winner receives it on top of their own pot:
+
+```
+payout = carried over + 0.1 · n − (sum of reimbursements paid to complainers)
+```
+
+`carried over` is 0 unless the previous lottery had no winner. We preferred this to refunding everyone, because a refund needs a loop of transfers, and one address that rejects ETH could block it.
 
 **Properties we plan to check:**
 - `commit` reverts unless `msg.value == 0.1 ether`.
 - After a valid complaint: complainer's balance ≥ balance before + 0.01 ETH.
-- Contract balance == `0.1 · n − penalties paid` until the lottery ends.
-- The winner receives exactly the contract's pot, and the contract balance is 0 afterwards.
-- Excluded players are never chosen as winner.
+- The reimbursement is never more than 0.1 ETH.
+- Contract balance == `carried over + 0.1 · n − reimbursements paid` until the lottery ends.
+- If there is a winner, they receive exactly the contract's pot, and the contract balance is 0 afterwards.
+- If every player is excluded, nobody is paid and the contract balance does not change.
+- Excluded players (unresolved complaint, or never revealed) are never chosen as winner.
+- `endLottery` succeeds even if some complaints are unresolved.
 - An invalid complaint pays nothing.
 
 ### Note on Echidna and gas prices
 Under Echidna, `tx.gasprice` is usually **0**, so in our tests the gas-refund part of the compensation will be 0 and only the 0.01 ETH will move. We write our properties so they hold whatever the gas price is (using `≥ 0.01 ETH` instead of an exact amount that includes gas).
 
-## 4. Open questions
-
-1. **How do we measure the gas refund?** A contract cannot know exactly how much gas its own transaction costs. One idea is to read `gasleft()` at the start and end of `complain`, add the fixed 21000 base cost plus an estimated overhead, and multiply by `tx.gasprice`. This is only an approximation. We have not decided yet, and we may ask the teacher what is expected.
-2. **Should we cap the refund?** With a very high gas price, `0.01 ETH + gas` could be more than the cheater's 0.1 ETH stake. Should we cap the penalty at the stake?
-3. **Players who commit but never reveal:** are they also excluded, with their stake going to the pot like unresolved cheaters?
-4. **Does n count excluded players?** We currently define `n` as everyone who committed, i.e. the number of fees paid, but the winner index `(x1 + … + xn) % n` is computed only over the players left in the draw. We need to state this clearly.
-
-## 5. How we split the work
+## 4. How we split the work
 
 - **Person A:** Echidna setup, the harness/wrapper, and bugs 1, 2, 5, 6 (complaint and resolve logic).
 - **Person B:** bugs 3, 4, 7, 8, 9 (participation, phases, winner computation).
