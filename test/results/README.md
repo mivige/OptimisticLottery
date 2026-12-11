@@ -4,6 +4,7 @@
 |---|---|
 | `before.txt` | Run on the original `OptLottery.sol` |
 | `after.txt` | Final run on the fully fixed contract (Part 1) |
+| `part2.txt` | Final run on the payment-enabled contract, `OptLotteryPayable.sol` (Part 2) |
 | `issues/issue-<n>.txt` | Intermediate run on the branch of GitHub issue `#<n>`, after its fix |
 
 Each intermediate run is done on its issue branch, with a clean corpus:
@@ -12,6 +13,14 @@ Each intermediate run is done on its issue branch, with a clean corpus:
 rm -rf echidna-corpus
 echidna test/OptLotteryHarness.sol --contract OptLotteryHarness --config echidna.yaml --format text | tee test/results/issues/issue-<n>.txt
 grep -E ': (passing|failed)' test/results/issues/issue-<n>.txt
+```
+
+The Part 2 run uses its own harness and config:
+
+```bash
+rm -rf echidna-corpus-payable
+echidna test/OptLotteryPayableHarness.sol --contract OptLotteryPayableHarness --config echidna-payable.yaml --format text --test-limit 1000000 | tee test/results/part2.txt
+grep -E ': (passing|failed)' test/results/part2.txt
 ```
 
 ## GitHub issues
