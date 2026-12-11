@@ -115,7 +115,9 @@ payout = carried over + 0.1 · n − (sum of reimbursements paid to complainers)
 - An invalid complaint pays nothing.
 
 ### Note on Echidna and gas prices
-Under Echidna, `tx.gasprice` is usually **0**, so in our tests the gas-refund part of the compensation will be 0 and only the 0.01 ETH will move. We write our properties so they hold whatever the gas price is (using `≥ 0.01 ETH` instead of an exact amount that includes gas).
+By default `tx.gasprice` is **0** in Echidna, so the gas refund would never be tested. In `echidna-payable.yaml` we set `maxGasprice` to 2000 gwei, so Echidna uses random gas prices. This tests both the gas refund and the 0.1 ETH cap.
+
+The refund is an estimate, so we check a range instead of an exact amount: the complainer receives at least `0.01 ETH + 21000 · tx.gasprice` (or 0.1 ETH, if that is lower) and never more than 0.1 ETH.
 
 ## 4. How we split the work
 
